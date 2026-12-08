@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+output/
+*.pdf
+!samples/demo-invoice.pdf
+!samples/unseen-layout.pdf

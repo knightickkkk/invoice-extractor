@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice Extractor</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #182621; background: #edf4ef; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 68rem; margin: 0 auto; padding: clamp(1.25rem, 6vw, 4.5rem) 1.25rem; }
+    h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -.055em; }
+    h2 { margin: 0 0 1.25rem; font-size: 1.25rem; }
+    p { line-height: 1.5; }
+    header p { margin: .5rem 0 2rem; color: #42584e; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    section { background: white; padding: clamp(1.15rem, 3vw, 2rem); border: 1px solid #cbdcd1; border-radius: 1rem; }
+    label { display: block; font-weight: 650; }
+    .upload { padding: 1rem; border: 1px dashed #729685; border-radius: .65rem; background: #f5f9f6; }
+    input { display: block; width: 100%; margin-top: .65rem; font: inherit; }
+    input::file-selector-button, button { font: inherit; font-weight: 650; cursor: pointer; }
+    input::file-selector-button { background: white; border: 1px solid #91ab9d; border-radius: .4rem; padding: .35rem .55rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+    button { padding: .65rem 1rem; border: 1px solid #28634c; border-radius: .5rem; background: white; color: #174a36; }
+    button[type=submit] { background: #174a36; color: white; }
+    button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 3px solid #217569; outline-offset: 3px; }
+    .note, dt { color: #42584e; }
+    .note, #status { font-size: .9rem; }
+    #status { overflow-wrap: anywhere; }
+    #status[data-error=true] { color: #a12222; }
+    #command { padding: .7rem; border: 1px solid #729685; border-radius: .4rem; }
+    .commands { padding-left: 1.3rem; line-height: 1.75; overflow-wrap: anywhere; }
+    pre { overflow: auto; background: #f5f9f6; padding: 1rem; border-radius: .55rem; font-size: .9rem; }
+    #filename { overflow-wrap: anywhere; }
+    @media (max-width: 45rem) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Invoice Extractor</h1>
+      <p>Run a fictional invoice or extract the fields from your own PDF.</p>
+    </header>
+    <div class="grid">
+      <section aria-labelledby="command-heading">
+        <h2 id="command-heading">Run a command</h2>
+        <form id="command-form">
+          <label for="command">Command</label>
+          <input type="text" id="command" placeholder="list demos" autocomplete="off" spellcheck="false" maxlength="120">
+          <ul class="commands" id="choices"></ul>
+          <div class="upload">
+            <label for="file">PDF file</label>
+            <input id="file" type="file" accept="application/pdf,.pdf" aria-describedby="upload-note">
+          </div>
+          <p class="note" id="upload-note">Choose a selectable-text PDF up to 5 MiB. Uploads are processed on the server and temporary files are removed after processing.</p>
+          <div class="actions"><button type="submit" id="run">Run command</button></div>
+          <p id="status" role="status"></p>
+        </form>
+      </section>
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Extraction result</h2>
+        <p id="filename">Run a demo or extract an upload to see its result.</p>
+        <pre id="json" hidden></pre>
+        <div class="actions">
+          <button type="button" id="download-json" disabled>Download JSON</button>
+          <button type="button" id="download-pdf" disabled>Download PDF report</button>
+        </div>
+        <p id="download-status" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script src="/assets/demo.js" defer></script>
+</body>
+</html>
