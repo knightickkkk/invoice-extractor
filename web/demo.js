@@ -66,11 +66,13 @@ async function loadDemos() {
   sampleButtons.replaceChildren(...demos.map(demo => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = demo.filename;
+    const sampleNames = { 'demo-invoice.pdf': 'Cedar Office Supply', 'unseen-layout.pdf': 'Harbor Lantern Studio' };
+    button.textContent = sampleNames[demo.filename] || demo.filename;
+    button.setAttribute('aria-label', 'Extract sample: ' + button.textContent);
     button.addEventListener('click', () => extractDemo(demo));
     return button;
   }));
-  sampleStatus.textContent = demos.length ? 'Choose a PDF to extract.' : 'No sample invoices are available.';
+  sampleStatus.textContent = demos.length ? 'Select a sample to see its results immediately.' : 'No sample invoices are available.';
   updateExtractionControls();
 }
 
@@ -95,6 +97,9 @@ async function extract(source, url, body) {
     }
     fields.hidden = false;
     showStatus('Extraction complete.');
+    if (window.matchMedia('(max-width: 48rem)').matches) {
+      document.querySelector('#result-heading').focus();
+    }
   } catch (error) {
     showStatus(error.message, true);
   } finally {
@@ -103,6 +108,13 @@ async function extract(source, url, body) {
     updateDownloads();
   }
 }
+
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  document.querySelector('#selected').textContent = file ? file.name : '';
+  document.querySelector('#picker-label').textContent = file ? 'Change PDF' : 'Choose a PDF';
+  uploadButton.hidden = !file;
+});
 
 function extractUpload() {
   const file = fileInput.files[0];

@@ -1,119 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Invoice Extractor | Fusionaix</title>
-  <style>
-    :root {
-      font-family: system-ui, sans-serif;
-      color: #13284c;
-      background: #edf5ff;
-      --blue: #1454c1;
-      --muted: #435979;
-      --border: #ccdcf1;
-      --tint: #f3f8ff;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    main { max-width: 68rem; margin: auto; padding: clamp(1.25rem, 5vw, 3.5rem); }
-    header { margin-bottom: 2rem; }
-    .brand { font-size: 1rem; font-weight: 750; color: var(--blue); }
-    h1 { margin: .75rem 0 .4rem; font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -.055em; line-height: 1.05; }
-    h2 { margin: 0 0 .85rem; font-size: 1.35rem; letter-spacing: -.02em; }
-    p { margin: 0; line-height: 1.5; }
-    header p, .note, dt { color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    section, details { min-width: 0; background: white; border: 1px solid var(--border); border-radius: 1rem; padding: clamp(1rem, 3vw, 1.75rem); }
-    .result, details { margin-top: 1rem; }
-    label, summary { font-weight: 650; }
-    summary { cursor: pointer; }
-    input, button { font: inherit; }
-    input { display: block; width: 100%; min-width: 0; margin-top: .5rem; }
-    input::file-selector-button, button { font: inherit; font-weight: 650; cursor: pointer; }
-    input::file-selector-button { background: white; border: 1px solid #94afd0; color: #13284c; border-radius: .45rem; padding: .55rem; margin-right: .5rem; }
-    .upload { background: var(--tint); border: 1px dashed #94afd0; border-radius: .65rem; padding: .8rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
-    button { max-width: 100%; overflow-wrap: anywhere; text-align: left; padding: .65rem .9rem; border: 1px solid var(--blue); border-radius: .5rem; background: var(--blue); color: white; }
-    button:hover:not(:disabled) { background: #103f94; color: white; }
-    button:disabled { opacity: .55; cursor: default; }
-    .secondary { background: white; color: var(--blue); }
-    :focus-visible { outline: 3px solid #2374e6; outline-offset: 3px; }
-    .note, #status, #download-status { font-size: .9rem; }
-    .note { margin-top: .7rem; }
-    #status:not(:empty), #download-status:not(:empty) { margin-top: .85rem; }
-    #status[data-error=true] { color: #a12222; }
-    #command { padding: .7rem; border: 1px solid #94afd0; border-radius: .45rem; }
-    #command-form { margin-top: 1rem; }
-    .commands { padding-left: 1.3rem; line-height: 1.75; }
-    #filename, #status, .commands, dd { overflow-wrap: anywhere; }
-    #filename { font-weight: 650; }
-    dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
-    dl > div { background: var(--tint); padding: .75rem; border-radius: .6rem; }
-    dt { font-size: .875rem; }
-    dd { margin: .2rem 0 0; font-weight: 650; }
-    .amount { grid-column: 1 / -1; background: #deecff; }
-    .amount dd { font-size: clamp(1.7rem, 5vw, 2.5rem); color: #102e63; }
-    [hidden] { display: none; }
-    @media (max-width: 42rem) {
-      .grid { grid-template-columns: 1fr; }
-      dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <header>
-      <p class="brand">Fusionaix</p>
-      <h1>Invoice Extractor</h1>
-      <p>Extract invoice details from a PDF and download the result.</p>
-    </header>
-    <div class="grid">
-      <section aria-labelledby="upload-heading">
-        <h2 id="upload-heading">Upload invoice</h2>
-        <form id="upload-form">
-          <div class="upload">
-            <label for="file">PDF file</label>
-            <input id="file" type="file" accept="application/pdf,.pdf" aria-describedby="upload-note">
-          </div>
-          <p class="note" id="upload-note">Choose a selectable-text PDF up to 5 MiB. Temporary files are removed after processing.</p>
-          <div class="actions"><button type="submit" id="upload">Extract invoice</button></div>
-        </form>
-      </section>
-      <section aria-labelledby="sample-heading">
-        <h2 id="sample-heading">Try a sample</h2>
-        <p id="sample-status" role="status">Loading sample invoices&hellip;</p>
-        <div class="actions" id="sample-buttons"></div>
-      </section>
-    </div>
-    <section class="result" aria-labelledby="result-heading">
-      <h2 id="result-heading">Extraction result</h2>
-      <p id="filename">Upload an invoice or choose a sample to see the result.</p>
-      <p id="status" role="status"></p>
-      <dl id="fields" hidden>
-        <div class="amount"><dt>Amount due</dt><dd id="total_amount_due"></dd></div>
-        <div><dt>Vendor</dt><dd id="vendor_name"></dd></div>
-        <div><dt>Invoice number</dt><dd id="invoice_number"></dd></div>
-        <div><dt>Invoice date</dt><dd id="invoice_date"></dd></div>
-        <div><dt>Currency</dt><dd id="currency"></dd></div>
-      </dl>
-      <div class="actions">
-        <button type="button" class="secondary" id="download-json" disabled>Download JSON</button>
-        <button type="button" class="secondary" id="download-pdf" disabled>Download PDF report</button>
-      </div>
-      <p id="download-status" role="status"></p>
-    </section>
-    <details>
-      <summary>Typed commands</summary>
-      <form id="command-form">
-        <label for="command">Command</label>
-        <input type="text" id="command" placeholder="list demos" autocomplete="off" spellcheck="false" maxlength="120">
-        <ul class="commands" id="choices"></ul>
-        <button type="submit" class="secondary" id="run">Run command</button>
-        <p class="note" id="command-status" role="status"></p>
-      </form>
-    </details>
-  </main>
-  <script src="/assets/demo.js" defer></script>
-</body>
-</html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Extractor | Fusionaix</title>
+<style>
+:root {color-scheme:light;--ink:#152646;--muted:#526176;--blue:#164da1;--line:#d5dce4;--paper:#fff;--canvas:#f6f7f8;font:100%/1.5 system-ui,sans-serif;color:var(--ink);background:var(--canvas)}
+*{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid var(--line)}.wrap{width:min(69rem,calc(100% - 3rem));margin:auto}.brand{display:flex;align-items:center;min-height:4.25rem}.brand img{display:block;width:9.5rem;height:auto}
+main{padding:clamp(1.7rem,4vw,3.6rem) 0 3rem}h1,h2,h3,p,dl,dd{margin:0}h1{font-size:clamp(2.05rem,4.5vw,3.35rem);line-height:1.08;letter-spacing:-.055em}.intro{margin:.65rem 0 1.85rem;color:var(--muted);max-width:54ch}
+.workspace{display:grid;grid-template-columns:1fr .9fr;gap:1.35rem;align-items:start}.card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(1.15rem,3vw,2rem)}h2{font-size:1.35rem;letter-spacing:-.035em}h3{font-size:1rem}.muted,#sample-status,dt,.note{color:var(--muted)}.note,#sample-status{font-size:.875rem}.uploadbox{border:1px dashed #95aac5;border-radius:10px;background:#f4f7fb;text-align:center;padding:1.5rem .85rem;margin:1.05rem 0 .65rem}.fileicon{font-size:.72rem;letter-spacing:.065em;font-weight:800;display:inline-block;border:1.5px solid #7394be;border-radius:4px;padding:.62rem .28rem;color:#315985;background:white;margin-bottom:.65rem}.uploadbox p{margin-bottom:1rem}.picker{display:inline-block;position:relative;max-width:100%;cursor:pointer}.picker input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.picker:focus-within{outline:3px solid #4280db;outline-offset:3px;border-radius:7px}.button,button{display:inline-block;max-width:100%;border:1px solid var(--line);border-radius:7px;padding:.65rem .95rem;background:#fff;color:var(--ink);font:inherit;font-size:.93rem;font-weight:650;cursor:pointer}.primary,.picker .button{background:var(--blue);color:white;border-color:var(--blue)}button:hover:enabled,.picker:hover .button{filter:brightness(.93)}button:disabled{cursor:default;opacity:.6}:focus-visible{outline:3px solid #4280db;outline-offset:3px}#selected{margin:.65rem 0 0;overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:.6rem}.sample{margin-top:1.35rem;padding-top:1.2rem;border-top:1px solid var(--line)}#sample-buttons{margin-top:.65rem}#sample-buttons button{color:var(--blue);background:#fff;text-align:left;overflow-wrap:anywhere}.result{border-top:4px solid #203c64}.placeholder{padding:1.4rem 0 .25rem}.placeholder p{font-size:.92rem;color:var(--muted);max-width:36ch}.preview{margin-top:1.25rem;color:#5c6979;border-top:1px solid var(--line);font-size:.87rem}.preview div,.fields>div{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid #e3e7eb}.preview span:last-child{color:#8391a3}.result:has(#filename:not(:empty)) .placeholder{display:none}#filename{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}#status:not(:empty),#filename:not(:empty){margin-top:.65rem}#status[data-error=true],#download-status:not(:empty){color:#92371c}.fields{margin:1.1rem 0}.fields dd{text-align:right;font-weight:650;overflow-wrap:anywhere}.fields .amount{background:#edf3fb;border:0;padding:.9rem .8rem;border-radius:7px;align-items:center}.amount dt,.amount dd{color:#173b72;font-weight:700}.amount dd{font-size:1.45rem}#fields[hidden]~.actions{display:none}[hidden]{display:none!important}
+details{margin-top:1rem;color:var(--muted);font-size:.88rem}summary{cursor:pointer;width:fit-content;padding:.4rem 0}#command-form{max-width:34rem;background:white;border:1px solid var(--line);border-radius:8px;padding:1rem}#command{display:block;font:inherit;width:100%;padding:.65rem;border:1px solid #91a0b2;border-radius:5px}.commands{padding-left:1.3rem;overflow-wrap:anywhere}
+@media(max-width:48rem){.workspace{grid-template-columns:1fr}.wrap{width:calc(100% - 2rem)}.brand{min-height:3.5rem}.intro{margin-bottom:1.2rem}.result{scroll-margin-top:.7rem}}
+</style></head>
+<body><header><div class="wrap brand"><img src="data:image/webp;base64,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" alt="Fusionaix"></div></header>
+<main class="wrap"><h1>Invoice extractor</h1><p class="intro">Choose a PDF or try a sample below. Review the invoice details, then download a JSON file or PDF report.</p>
+<div class="workspace"><section class="card" aria-labelledby="upload-heading"><h2 id="upload-heading">Upload an invoice</h2>
+<form id="upload-form"><div class="uploadbox"><span class="fileicon" aria-hidden="true">PDF</span><p class="note" id="upload-note">PDF with selectable text · Up to 5 MiB</p>
+<label class="picker"><span class="button" id="picker-label">Choose a PDF</span><input id="file" type="file" accept="application/pdf,.pdf" aria-describedby="upload-note" required></label>
+<p id="selected" aria-live="polite"></p><button class="primary" type="submit" id="upload" hidden>Extract invoice details</button></div>
+<p class="note">Files are processed on the server and removed after extraction.</p></form>
+<div class="sample"><h3>Try a sample</h3><p id="sample-status" role="status">Loading samples…</p><div class="actions" id="sample-buttons"></div></div></section>
+<section class="card result" aria-labelledby="result-heading"><h2 id="result-heading" tabindex="-1">Invoice details</h2><div class="placeholder"><p>Your results will appear here after you extract an invoice.</p><div class="preview" aria-hidden="true"><div><span>Vendor</span><span>—</span></div><div><span>Invoice number</span><span>—</span></div><div><span>Amount due</span><span>—</span></div></div></div>
+<p id="filename"></p><p id="status" role="status"></p><dl class="fields" id="fields" hidden><div class="amount"><dt>Amount due</dt><dd id="total_amount_due"></dd></div><div><dt>Vendor</dt><dd id="vendor_name"></dd></div><div><dt>Invoice number</dt><dd id="invoice_number"></dd></div><div><dt>Invoice date</dt><dd id="invoice_date"></dd></div><div><dt>Currency</dt><dd id="currency"></dd></div></dl>
+<div class="actions"><button class="primary" type="button" id="download-json" disabled>Download JSON</button><button type="button" id="download-pdf" disabled>Download PDF report</button></div><p id="download-status" role="status"></p></section></div>
+<details><summary>Use a typed command</summary><form id="command-form"><label for="command">Command</label><input id="command" placeholder="list demos" maxlength="120" autocomplete="off" spellcheck="false"><ul class="commands" id="choices"></ul><button type="submit" id="run">Run command</button><p id="command-status" role="status"></p></form></details>
+</main><script src="/assets/demo.js" defer></script></body></html>
