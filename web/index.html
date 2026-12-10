@@ -3,72 +3,116 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Invoice Extractor</title>
+  <title>Invoice Extractor | Fusionaix</title>
   <style>
-    :root { font-family: system-ui, sans-serif; color: #182621; background: #edf4ef; }
+    :root {
+      font-family: system-ui, sans-serif;
+      color: #13284c;
+      background: #edf5ff;
+      --blue: #1454c1;
+      --muted: #435979;
+      --border: #ccdcf1;
+      --tint: #f3f8ff;
+    }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    main { max-width: 68rem; margin: 0 auto; padding: clamp(1.25rem, 6vw, 4.5rem) 1.25rem; }
-    h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -.055em; }
-    h2 { margin: 0 0 1.25rem; font-size: 1.25rem; }
-    p { line-height: 1.5; }
-    header p { margin: .5rem 0 2rem; color: #42584e; }
+    main { max-width: 68rem; margin: auto; padding: clamp(1.25rem, 5vw, 3.5rem); }
+    header { margin-bottom: 2rem; }
+    .brand { font-size: 1rem; font-weight: 750; color: var(--blue); }
+    h1 { margin: .75rem 0 .4rem; font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -.055em; line-height: 1.05; }
+    h2 { margin: 0 0 .85rem; font-size: 1.35rem; letter-spacing: -.02em; }
+    p { margin: 0; line-height: 1.5; }
+    header p, .note, dt { color: var(--muted); }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    section { background: white; padding: clamp(1.15rem, 3vw, 2rem); border: 1px solid #cbdcd1; border-radius: 1rem; }
-    label { display: block; font-weight: 650; }
-    .upload { padding: 1rem; border: 1px dashed #729685; border-radius: .65rem; background: #f5f9f6; }
-    input { display: block; width: 100%; margin-top: .65rem; font: inherit; }
+    section, details { min-width: 0; background: white; border: 1px solid var(--border); border-radius: 1rem; padding: clamp(1rem, 3vw, 1.75rem); }
+    .result, details { margin-top: 1rem; }
+    label, summary { font-weight: 650; }
+    summary { cursor: pointer; }
+    input, button { font: inherit; }
+    input { display: block; width: 100%; min-width: 0; margin-top: .5rem; }
     input::file-selector-button, button { font: inherit; font-weight: 650; cursor: pointer; }
-    input::file-selector-button { background: white; border: 1px solid #91ab9d; border-radius: .4rem; padding: .35rem .55rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
-    button { padding: .65rem 1rem; border: 1px solid #28634c; border-radius: .5rem; background: white; color: #174a36; }
-    button[type=submit] { background: #174a36; color: white; }
+    input::file-selector-button { background: white; border: 1px solid #94afd0; color: #13284c; border-radius: .45rem; padding: .55rem; margin-right: .5rem; }
+    .upload { background: var(--tint); border: 1px dashed #94afd0; border-radius: .65rem; padding: .8rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+    button { max-width: 100%; overflow-wrap: anywhere; text-align: left; padding: .65rem .9rem; border: 1px solid var(--blue); border-radius: .5rem; background: var(--blue); color: white; }
+    button:hover:not(:disabled) { background: #103f94; color: white; }
     button:disabled { opacity: .55; cursor: default; }
-    :focus-visible { outline: 3px solid #217569; outline-offset: 3px; }
-    .note, dt { color: #42584e; }
-    .note, #status { font-size: .9rem; }
-    #status { overflow-wrap: anywhere; }
+    .secondary { background: white; color: var(--blue); }
+    :focus-visible { outline: 3px solid #2374e6; outline-offset: 3px; }
+    .note, #status, #download-status { font-size: .9rem; }
+    .note { margin-top: .7rem; }
+    #status:not(:empty), #download-status:not(:empty) { margin-top: .85rem; }
     #status[data-error=true] { color: #a12222; }
-    #command { padding: .7rem; border: 1px solid #729685; border-radius: .4rem; }
-    .commands { padding-left: 1.3rem; line-height: 1.75; overflow-wrap: anywhere; }
-    pre { overflow: auto; background: #f5f9f6; padding: 1rem; border-radius: .55rem; font-size: .9rem; }
-    #filename { overflow-wrap: anywhere; }
-    @media (max-width: 45rem) { .grid { grid-template-columns: 1fr; } }
+    #command { padding: .7rem; border: 1px solid #94afd0; border-radius: .45rem; }
+    #command-form { margin-top: 1rem; }
+    .commands { padding-left: 1.3rem; line-height: 1.75; }
+    #filename, #status, .commands, dd { overflow-wrap: anywhere; }
+    #filename { font-weight: 650; }
+    dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+    dl > div { background: var(--tint); padding: .75rem; border-radius: .6rem; }
+    dt { font-size: .875rem; }
+    dd { margin: .2rem 0 0; font-weight: 650; }
+    .amount { grid-column: 1 / -1; background: #deecff; }
+    .amount dd { font-size: clamp(1.7rem, 5vw, 2.5rem); color: #102e63; }
+    [hidden] { display: none; }
+    @media (max-width: 42rem) {
+      .grid { grid-template-columns: 1fr; }
+      dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
   <main>
     <header>
+      <p class="brand">Fusionaix</p>
       <h1>Invoice Extractor</h1>
-      <p>Run a fictional invoice or extract the fields from your own PDF.</p>
+      <p>Extract invoice details from a PDF and download the result.</p>
     </header>
     <div class="grid">
-      <section aria-labelledby="command-heading">
-        <h2 id="command-heading">Run a command</h2>
-        <form id="command-form">
-          <label for="command">Command</label>
-          <input type="text" id="command" placeholder="list demos" autocomplete="off" spellcheck="false" maxlength="120">
-          <ul class="commands" id="choices"></ul>
+      <section aria-labelledby="upload-heading">
+        <h2 id="upload-heading">Upload invoice</h2>
+        <form id="upload-form">
           <div class="upload">
             <label for="file">PDF file</label>
             <input id="file" type="file" accept="application/pdf,.pdf" aria-describedby="upload-note">
           </div>
-          <p class="note" id="upload-note">Choose a selectable-text PDF up to 5 MiB. Uploads are processed on the server and temporary files are removed after processing.</p>
-          <div class="actions"><button type="submit" id="run">Run command</button></div>
-          <p id="status" role="status"></p>
+          <p class="note" id="upload-note">Choose a selectable-text PDF up to 5 MiB. Temporary files are removed after processing.</p>
+          <div class="actions"><button type="submit" id="upload">Extract invoice</button></div>
         </form>
       </section>
-      <section aria-labelledby="result-heading">
-        <h2 id="result-heading">Extraction result</h2>
-        <p id="filename">Run a demo or extract an upload to see its result.</p>
-        <pre id="json" hidden></pre>
-        <div class="actions">
-          <button type="button" id="download-json" disabled>Download JSON</button>
-          <button type="button" id="download-pdf" disabled>Download PDF report</button>
-        </div>
-        <p id="download-status" role="status"></p>
+      <section aria-labelledby="sample-heading">
+        <h2 id="sample-heading">Try a sample</h2>
+        <p id="sample-status" role="status">Loading sample invoices&hellip;</p>
+        <div class="actions" id="sample-buttons"></div>
       </section>
     </div>
+    <section class="result" aria-labelledby="result-heading">
+      <h2 id="result-heading">Extraction result</h2>
+      <p id="filename">Upload an invoice or choose a sample to see the result.</p>
+      <p id="status" role="status"></p>
+      <dl id="fields" hidden>
+        <div class="amount"><dt>Amount due</dt><dd id="total_amount_due"></dd></div>
+        <div><dt>Vendor</dt><dd id="vendor_name"></dd></div>
+        <div><dt>Invoice number</dt><dd id="invoice_number"></dd></div>
+        <div><dt>Invoice date</dt><dd id="invoice_date"></dd></div>
+        <div><dt>Currency</dt><dd id="currency"></dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" class="secondary" id="download-json" disabled>Download JSON</button>
+        <button type="button" class="secondary" id="download-pdf" disabled>Download PDF report</button>
+      </div>
+      <p id="download-status" role="status"></p>
+    </section>
+    <details>
+      <summary>Typed commands</summary>
+      <form id="command-form">
+        <label for="command">Command</label>
+        <input type="text" id="command" placeholder="list demos" autocomplete="off" spellcheck="false" maxlength="120">
+        <ul class="commands" id="choices"></ul>
+        <button type="submit" class="secondary" id="run">Run command</button>
+        <p class="note" id="command-status" role="status"></p>
+      </form>
+    </details>
   </main>
   <script src="/assets/demo.js" defer></script>
 </body>
