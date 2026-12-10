@@ -59,9 +59,9 @@ export INVOICE_DEMO_PASSWORD
 
 Open http://127.0.0.1:8000/ and sign in with username `demo` and the password you entered. Use printable ASCII credentials for browser HTTP Basic authentication.
 
-- Type `list demos` and press Enter to see the choices.
-- Run `run demo 1` for `demo-invoice.pdf` or `run demo 2` for `unseen-layout.pdf`.
-- Choose a selectable-text PDF and run `extract my upload` to extract your own file.
+- Under **Upload invoice**, choose a selectable-text PDF and click **Extract invoice**.
+- Under **Try a sample**, select `demo-invoice.pdf` or `unseen-layout.pdf`.
+- Open **Typed commands** to use `list demos`, `run demo 1`, `run demo 2`, or `extract my upload`.
 - Use **Download JSON** or **Download PDF report** after extraction. Both use the displayed result. The PDF includes the source filename and renders non-ASCII characters as JSON escape sequences.
 
 The API accepts one PDF up to 5 MiB in the multipart field `file`. Extraction has a 10-second timeout.

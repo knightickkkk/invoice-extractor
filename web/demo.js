@@ -1,17 +1,33 @@
-const form = document.querySelector('#command-form');
+const commandForm = document.querySelector('#command-form');
+const uploadForm = document.querySelector('#upload-form');
 const commandInput = document.querySelector('#command');
 const fileInput = document.querySelector('#file');
 const runButton = document.querySelector('#run');
+const uploadButton = document.querySelector('#upload');
 const choices = document.querySelector('#choices');
+const sampleButtons = document.querySelector('#sample-buttons');
+const sampleStatus = document.querySelector('#sample-status');
+const commandStatus = document.querySelector('#command-status');
 const status = document.querySelector('#status');
 const downloadStatus = document.querySelector('#download-status');
 const filename = document.querySelector('#filename');
-const json = document.querySelector('#json');
+const fields = document.querySelector('#fields');
+const fieldValues = fields.querySelectorAll('dd');
 const jsonButton = document.querySelector('#download-json');
 const pdfButton = document.querySelector('#download-pdf');
 let demos = [];
 let result = null;
 let downloading = false;
+let extracting = false;
+
+function extractDemo(demo) {
+  return extract(demo.filename, `/api/demos/${demo.id}/extract`);
+}
+
+function updateExtractionControls() {
+  fileInput.disabled = uploadButton.disabled = runButton.disabled = extracting;
+  for (const button of sampleButtons.children) button.disabled = extracting;
+}
 
 function showChoices() {
   const commands = [
@@ -47,68 +63,92 @@ async function loadDemos() {
   const response = await requireSuccess(await fetch('/api/demos'));
   demos = await response.json();
   showChoices();
+  sampleButtons.replaceChildren(...demos.map(demo => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = demo.filename;
+    button.addEventListener('click', () => extractDemo(demo));
+    return button;
+  }));
+  sampleStatus.textContent = demos.length ? 'Choose a PDF to extract.' : 'No sample invoices are available.';
+  updateExtractionControls();
 }
 
 async function extract(source, url, body) {
-  runButton.disabled = fileInput.disabled = true;
+  if (extracting) return;
+  extracting = true;
+  updateExtractionControls();
   result = null;
   updateDownloads();
-  json.hidden = true;
+  fields.hidden = true;
+  for (const value of fieldValues) value.textContent = '';
   downloadStatus.textContent = '';
-  filename.textContent = 'Extracting ' + source + '…';
-  showStatus('');
+  commandStatus.textContent = '';
+  filename.textContent = source;
+  showStatus('Extracting invoice…');
 
   try {
     const response = await requireSuccess(await fetch(url, { method: 'POST', body }));
     result = { filename: source, fields: await response.json() };
-    filename.textContent = 'Processed ' + result.filename;
-    json.textContent = JSON.stringify(result.fields, null, 2);
-    json.hidden = false;
+    for (const value of fieldValues) {
+      value.textContent = result.fields[value.id] ?? 'Not found';
+    }
+    fields.hidden = false;
     showStatus('Extraction complete.');
   } catch (error) {
-    filename.textContent = 'No result for ' + source;
     showStatus(error.message, true);
   } finally {
-    runButton.disabled = fileInput.disabled = false;
+    extracting = false;
+    updateExtractionControls();
     updateDownloads();
   }
 }
 
-form.addEventListener('submit', async event => {
+function extractUpload() {
+  const file = fileInput.files[0];
+  if (!file) {
+    showStatus('Choose a PDF first.', true);
+    fileInput.focus();
+    return;
+  }
+  const body = new FormData();
+  body.append('file', file);
+  return extract(file.name, '/api/extract', body);
+}
+
+uploadForm.addEventListener('submit', event => {
   event.preventDefault();
+  extractUpload();
+});
+
+commandForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  commandStatus.textContent = '';
   const command = commandInput.value.trim().toLowerCase().replace(/\s+/g, ' ');
   if (command === 'list demos') {
     try {
       await loadDemos();
-      showStatus('Available commands and filenames are listed above.');
+      commandStatus.textContent = 'Available commands and filenames are listed above.';
     } catch (error) {
-      showStatus(error.message, true);
+      commandStatus.textContent = error.message;
     }
     return;
   }
 
   if (command === 'extract my upload') {
-    const file = fileInput.files[0];
-    if (!file) {
-      showStatus('Choose a PDF first, then run the command again.', true);
-      fileInput.focus();
-      return;
-    }
-    const body = new FormData();
-    body.append('file', file);
-    await extract(file.name, '/api/extract', body);
+    await extractUpload();
     return;
   }
 
   const match = /^run demo (\d+)$/.exec(command);
   const demo = match && demos.find(entry => entry.id === Number(match[1]));
   if (demo) {
-    await extract(demo.filename, `/api/demos/${demo.id}/extract`);
+    await extractDemo(demo);
     return;
   }
 
   showChoices();
-  showStatus(match ? 'That demo does not exist. Choose a listed demo.' : 'Choose one of the listed commands.', true);
+  commandStatus.textContent = match ? 'That demo does not exist. Choose a listed demo.' : 'Choose one of the listed commands.';
 });
 
 async function download(format) {
@@ -139,4 +179,6 @@ async function download(format) {
 jsonButton.addEventListener('click', () => download('json'));
 pdfButton.addEventListener('click', () => download('pdf'));
 showChoices();
-loadDemos().catch(error => showStatus(error.message, true));
+loadDemos().catch(error => {
+  sampleStatus.textContent = error.message;
+});
